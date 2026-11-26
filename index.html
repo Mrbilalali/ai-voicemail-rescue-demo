@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>AI Voicemail Rescue Demo - Interactive Demo</title>
+    <meta property="og:title" content="AI Voicemail Rescue Demo - Interactive Demo" />
+    <meta property="og:description" content="Interactive demo: a voicemail lands after hours. The AI transcribes it, texts back in seconds — and books the appointment." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ai-voicemail-rescue-demo-mr-bilal-alis-projects.vercel.app" />
+    <meta property="og:image" content="https://ai-voicemail-rescue-demo-mr-bilal-alis-projects.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AI Voicemail Rescue Demo - Interactive Demo" />
+    <meta name="twitter:description" content="Interactive demo: a voicemail lands after hours. The AI transcribes it, texts back in seconds — and books the appointment." />
+    <meta name="twitter:image" content="https://ai-voicemail-rescue-demo-mr-bilal-alis-projects.vercel.app/og-image.png" />
+    <style>
+      :root {
+        --bg: #fcfcff;
+        --surface: #ffffff;
+        --panel: #eef0fe;
+        --panel-soft: #f5f6fe;
+        --ink: #10101e;
+        --body: #4c4c60;
+        --muted: #76768e;
+        --line: #dddff2;
+        --blue: #2b2bd0;
+        --blue-dark: #2323b8;
+        --blue-hi: #3233ef;
+        --blue-tint: #e7e8fd;
+        --orange: #f76707;
+        --orange-dark: #d9480f;
+        --radius: 16px;
+        --shadow: 0 10px 30px rgba(16, 16, 46, 0.08), 0 2px 6px rgba(16, 16, 46, 0.05);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--body);
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3 { color: var(--ink); margin: 0; line-height: 1.2; }
+      p { margin: 0; }
+      button { font: inherit; cursor: pointer; }
+      a { color: var(--blue); }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 64px; }
+
+      /* ---------- Header ---------- */
+      header.site {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        padding: 20px 0 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+      }
+      .identity .name { color: var(--ink); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
+      .identity .role { font-size: 0.85rem; color: var(--muted); }
+      .demo-tag {
+        font-size: 0.8rem; font-weight: 600; color: var(--blue);
+        background: var(--blue-tint); border: 1px solid var(--line);
+        padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+      }
+
+      /* ---------- Simulation banner (visible on every screen) ---------- */
+      .sim-banner {
+        position: sticky; top: 0; z-index: 20;
+        margin: 16px 0 0;
+        background: var(--ink); color: #f2f2fa;
+        border-radius: 10px; padding: 10px 16px;
+        font-size: 0.85rem; font-weight: 600; text-align: center;
+        letter-spacing: 0.01em;
+      }
+      .sim-banner span { color: #b9baff; font-weight: 700; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.09em; margin-right: 8px; }
+
+      /* ---------- Intro ---------- */
+      .intro { padding: 36px 0 8px; text-align: center; }
+      .intro h1 { font-size: clamp(1.9rem, 5.2vw, 2.9rem); font-weight: 800; letter-spacing: -0.025em; }
+      .intro h1 .accent { color: var(--blue); }
+      .intro .sub { max-width: 620px; margin: 14px auto 0; font-size: 1.05rem; }
+      .intro .sub strong { color: var(--ink); }
+
+      /* ---------- How it works ---------- */
+      .how { margin: 28px 0 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+      .how h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; margin-bottom: 14px; }
+      .how-flow { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+      .how-step { flex: 1 1 150px; background: var(--panel-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+      .how-step .n { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 0.75rem; font-weight: 700; margin-bottom: 6px; }
+      .how-step .t { color: var(--ink); font-weight: 700; font-size: 0.92rem; display: block; }
+      .how-step .d { font-size: 0.82rem; color: var(--body); }
+      .how-arrow { align-self: center; color: var(--blue); font-weight: 800; font-size: 1.05rem; }
+      @media (max-width: 640px) { .how-arrow { display: none; } .how-step { flex: 1 1 100%; } }
+
+      /* ---------- Progress + timer ---------- */
+      .stagebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 26px 0 14px; flex-wrap: wrap; }
+      .steps-dots { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      .dot { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 600; color: var(--muted); padding: 5px 11px 5px 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+      .dot .num { width: 20px; height: 20px; border-radius: 50%; background: var(--panel); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; }
+      .dot.active { color: var(--blue-dark); border-color: var(--blue); }
+      .dot.active .num { background: var(--blue); color: #fff; }
+      .dot.done { color: var(--blue-dark); }
+      .dot.done .num { background: var(--blue); color: #fff; }
+      .timer-chip {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--ink); color: #fff; border-radius: 999px; padding: 7px 14px;
+        font-size: 0.85rem; font-weight: 600;
+      }
+      .timer-chip .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+      .timer-chip.running .pulse { animation: pulse 1s ease-in-out infinite; }
+      .timer-chip b { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 3.2ch; text-align: right; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+      /* ---------- Stage card ---------- */
+      .stage { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: clamp(20px, 4vw, 36px); scroll-margin-top: 84px; }
+      .ai-work, .phone-zone, .outcome, .reply-zone { scroll-margin-top: 84px; }
+      .scene { text-align: center; }
+      .scene .clock { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange-dark); }
+      .scene h2 { font-size: clamp(1.35rem, 3.6vw, 1.8rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 8px; }
+      .scene p { max-width: 540px; margin: 10px auto 0; }
+      .scene p strong { color: var(--ink); }
+
+      /* ---------- Voicemail player ---------- */
+      .vm-card { margin: 26px auto 0; max-width: 560px; background: var(--panel-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; text-align: left; }
+      .vm-head { display: flex; align-items: center; gap: 12px; }
+      .vm-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem; flex: none; }
+      .vm-meta .who { color: var(--ink); font-weight: 700; font-size: 0.98rem; }
+      .vm-meta .what { font-size: 0.83rem; color: var(--muted); }
+      .vm-status { margin-left: auto; font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; text-align: right; }
+      .vm-status.live { color: var(--orange-dark); }
+
+      .waveform { display: flex; align-items: center; gap: 3px; height: 52px; margin: 18px 0 6px; }
+      .waveform i { flex: 1; background: #c3c5ec; border-radius: 3px; min-height: 6px; transition: background 0.2s; }
+      .waveform.playing i { background: var(--blue); animation: wave 0.9s ease-in-out infinite; }
+      @keyframes wave { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
+
+      .play-btn {
+        display: inline-flex; align-items: center; gap: 10px;
+        background: var(--blue); color: #fff; border: none; border-radius: 999px;
+        padding: 13px 26px; font-weight: 700; font-size: 1rem; min-height: 48px;
+        box-shadow: 0 6px 16px rgba(43, 43, 208, 0.28); transition: background 0.15s, transform 0.1s;
+      }
+      .play-btn:hover { background: var(--blue-dark); }
+      .play-btn:active { transform: scale(0.98); }
+      .play-btn:disabled { background: #a9abe0; cursor: default; box-shadow: none; }
+      .play-btn .tri { width: 0; height: 0; border-left: 11px solid #fff; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+      .vm-actions { text-align: center; margin-top: 14px; }
+      .vm-hint { font-size: 0.83rem; color: var(--muted); margin-top: 10px; text-align: center; }
+
+      .transcript { margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: none; }
+      .transcript.show { display: block; }
+      .transcript .t-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--blue); display: flex; align-items: center; gap: 8px; }
+      .transcript .t-label .rec { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pulse 0.8s ease-in-out infinite; }
+      .transcript .t-label.done .rec { animation: none; background: var(--blue); }
+      .transcript p { margin-top: 8px; color: var(--ink); font-size: 1.02rem; line-height: 1.65; min-height: 3.3em; }
+      .transcript p .w { opacity: 0; transition: opacity 0.15s; }
+      .transcript p .w.on { opacity: 1; }
+      .caret { display: inline-block; width: 2px; height: 1em; background: var(--blue); vertical-align: -0.12em; margin-left: 2px; animation: pulse 0.7s steps(1) infinite; }
+
+      /* ---------- AI working ---------- */
+      .ai-work { margin: 26px auto 0; max-width: 560px; display: none; text-align: left; }
+      .ai-work.show { display: block; }
+      .ai-work h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 12px; }
+      .work-step { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: var(--surface); opacity: 0.35; transition: opacity 0.25s; }
+      .work-step.active, .work-step.done { opacity: 1; }
+      .work-step .ic { width: 26px; height: 26px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: var(--panel); color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+      .work-step.active .ic { background: var(--blue-tint); }
+      .work-step.done .ic { background: var(--blue); color: #fff; }
+      .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--blue-tint); border-top-color: var(--blue); animation: spin 0.7s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .work-step .txt { font-size: 0.95rem; color: var(--body); }
+      .work-step .txt b { color: var(--ink); }
+      .work-step .time { margin-left: auto; font-size: 0.8rem; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+      /* ---------- Phone thread ---------- */
+      .phone-zone { display: none; margin-top: 30px; }
+      .phone-zone.show { display: block; }
+      .phone-zone > h3 { text-align: center; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+      .phone-zone > p { text-align: center; max-width: 480px; margin: 8px auto 0; font-size: 0.95rem; }
+      .phone {
+        max-width: 380px; margin: 20px auto 0; background: var(--ink); border-radius: 34px; padding: 10px;
+        box-shadow: 0 18px 40px rgba(16, 16, 46, 0.22);
+      }
+      .phone-screen { background: #f4f4fb; border-radius: 26px; overflow: hidden; }
+      .phone-head { background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 16px; text-align: center; position: relative; }
+      .phone-head .biz { color: var(--ink); font-weight: 700; font-size: 0.92rem; }
+      .phone-head .num { font-size: 0.78rem; color: var(--muted); }
+      .sim-tag { position: absolute; top: 10px; right: 12px; background: var(--orange); color: #fff; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; padding: 3px 7px; border-radius: 5px; }
+      .thread { padding: 16px 14px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 120px; }
+      .thread .day { text-align: center; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+      .bubble { max-width: 82%; padding: 10px 13px; border-radius: 18px; font-size: 0.92rem; line-height: 1.45; animation: pop 0.25s ease-out; }
+      @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      .bubble.ai { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 6px; align-self: flex-start; }
+      .bubble.me { background: var(--blue); color: #fff; border-bottom-right-radius: 6px; align-self: flex-end; }
+      .bubble .stamp { display: block; font-size: 0.68rem; margin-top: 5px; opacity: 0.65; font-weight: 600; }
+      .typing { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; border-bottom-left-radius: 6px; padding: 12px 14px; display: none; gap: 5px; }
+      .typing.show { display: inline-flex; }
+      .typing i { width: 7px; height: 7px; border-radius: 50%; background: #b9bae0; animation: blink 1.1s infinite; }
+      .typing i:nth-child(2) { animation-delay: 0.18s; }
+      .typing i:nth-child(3) { animation-delay: 0.36s; }
+      @keyframes blink { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
+
+      /* ---------- Reply chips ---------- */
+      .reply-zone { display: none; max-width: 560px; margin: 22px auto 0; text-align: center; }
+      .reply-zone.show { display: block; }
+      .reply-zone .prompt { font-weight: 700; color: var(--ink); font-size: 0.98rem; }
+      .reply-zone .prompt span { color: var(--blue); }
+      .chips { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+      .chip {
+        background: var(--surface); border: 2px solid var(--blue); color: var(--blue-dark);
+        border-radius: 999px; padding: 13px 20px; font-weight: 700; font-size: 0.97rem; min-height: 50px;
+        transition: background 0.15s, color 0.15s;
+      }
+      .chip:hover { background: var(--blue); color: #fff; }
+      .chip:disabled { opacity: 0.45; cursor: default; }
+      .chip:disabled:hover { background: var(--surface); color: var(--blue-dark); }
+
+      /* ---------- Outcome ---------- */
+      .outcome { display: none; margin-top: 30px; }
+      .outcome.show { display: block; animation: pop 0.35s ease-out; }
+      .outcome-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(20px, 4vw, 30px); text-align: center; }
+      .outcome-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--blue); color: #fff; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 7px 14px; border-radius: 999px; }
+      .outcome-card h3 { font-size: clamp(1.4rem, 4vw, 1.9rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 14px; }
+      .outcome-card .elapsed { margin-top: 8px; font-size: 1rem; }
+      .outcome-card .elapsed b { color: var(--blue-dark); font-variant-numeric: tabular-nums; }
+      .did { text-align: left; max-width: 480px; margin: 20px auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+      .did h4 { margin: 0 0 10px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
+      .did ul { margin: 0; padding: 0; list-style: none; }
+      .did li { display: flex; gap: 10px; padding: 5px 0; font-size: 0.94rem; }
+      .did li .ck { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 0.7rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 2px; }
+      .confirm-note { max-width: 480px; margin: 14px auto 0; font-size: 0.85rem; color: var(--muted); }
+      .cta-zone { margin-top: 24px; text-align: center; }
+      .cta-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        background: var(--orange); color: #fff; text-decoration: none; font-weight: 800; font-size: 1.05rem;
+        padding: 16px 30px; border-radius: 999px; min-height: 56px;
+        box-shadow: 0 8px 20px rgba(247, 103, 7, 0.32); transition: background 0.15s, transform 0.1s;
+      }
+      .cta-btn:hover { background: var(--orange-dark); }
+      .cta-btn:active { transform: scale(0.98); }
+      .cta-sub { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+      .restart-btn {
+        margin-top: 18px; background: var(--surface); border: 2px solid var(--line); color: var(--ink);
+        border-radius: 999px; padding: 11px 24px; font-weight: 700; font-size: 0.95rem; min-height: 46px;
+        transition: border-color 0.15s, color 0.15s;
+      }
+      .restart-btn:hover { border-color: var(--blue); color: var(--blue-dark); }
+
+      footer.site { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+      footer.site .f-name { color: var(--ink); font-weight: 700; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .waveform.playing i, .timer-chip.running .pulse, .typing i, .caret, .transcript .t-label .rec { animation: none; }
+        .bubble, .outcome { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="site">
+        <div class="identity">
+          <div class="name">Bilal Ali</div>
+          <div class="role">AI Automation Expert</div>
+        </div>
+        <div class="demo-tag">AI Voicemail Rescue Demo</div>
+      </header>
+
+      <div class="sim-banner" role="note">
+        <span>Simulation</span>Scripted simulation — no real calls, voicemails, texts, or bookings.
+      </div>
+
+      <section class="intro">
+        <h1>AI voice agents that answer <span class="accent">every lead in 60 seconds</span></h1>
+        <p class="sub">Most after-hours callers never leave a second message — they just call the next business. Watch an AI rescue one lost lead, live, in the demo below. <strong>You play the caller.</strong></p>
+      </section>
+
+      <section class="how" aria-label="How it works">
+        <h2>How it works</h2>
+        <div class="how-flow">
+          <div class="how-step"><span class="n">1</span><span class="t">Voicemail lands</span><span class="d">A caller reaches voicemail after hours and leaves a message.</span></div>
+          <div class="how-arrow" aria-hidden="true">&rarr;</div>
+          <div class="how-step"><span class="n">2</span><span class="t">AI transcribes it</span><span class="d">The voicemail is transcribed and the intent read in seconds.</span></div>
+          <div class="how-arrow" aria-hidden="true">&rarr;</div>
+          <div class="how-step"><span class="n">3</span><span class="t">Instant text-back</span><span class="d">The AI texts the caller, answers questions, and qualifies them.</span></div>
+          <div class="how-arrow" aria-hidden="true">&rarr;</div>
+          <div class="how-step"><span class="n">4</span><span class="t">Appointment booked</span><span class="d">A slot is offered and booked in this simulation before the lead goes cold.</span></div>
+        </div>
+      </section>
+
+      <div class="stagebar">
+        <div class="steps-dots" aria-hidden="true">
+          <span class="dot" id="dot1"><span class="num">1</span>Voicemail</span>
+          <span class="dot" id="dot2"><span class="num">2</span>AI text-back</span>
+          <span class="dot" id="dot3"><span class="num">3</span>Your reply</span>
+          <span class="dot" id="dot4"><span class="num">4</span>Booked</span>
+        </div>
+        <div class="timer-chip" id="timerChip"><span class="pulse"></span>Elapsed <b id="timerText">0s</b></div>
+      </div>
+
+      <main class="stage" id="stage">
+        <!-- STEP 1 : SCENE + VOICEMAIL -->
+        <section class="scene" aria-label="The scenario">
+          <div class="clock">9:47 PM &middot; After hours</div>
+          <h2>Willow Creek Dental Studio is closed.</h2>
+          <p>It's 9:47 PM. A patient in pain calls <strong>Willow Creek Dental Studio</strong> and gets voicemail. In most offices, this lead waits until morning — and usually books somewhere else first. Press play and watch what happens instead.</p>
+        </section>
+
+        <div class="vm-card">
+          <div class="vm-head">
+            <div class="vm-avatar" aria-hidden="true">AM</div>
+            <div class="vm-meta">
+              <div class="who">Alex Morgan</div>
+              <div class="what">Voicemail &middot; (555) 014-2200 &middot; Tonight, 9:47 PM</div>
+            </div>
+            <div class="vm-status" id="vmStatus">New voicemail</div>
+          </div>
+
+          <div class="waveform" id="waveform" aria-hidden="true"></div>
+
+          <div class="vm-actions">
+            <button class="play-btn" id="playBtn" type="button"><span class="tri" aria-hidden="true"></span>Play voicemail</button>
+            <p class="vm-hint" id="vmHint">The timer starts when you press play. The full rescue takes under 90 seconds.</p>
+          </div>
+
+          <div class="transcript" id="transcriptBox" aria-live="polite">
+            <div class="t-label" id="tLabel"><span class="rec"></span><span id="tLabelText">Live transcription</span></div>
+            <p id="transcriptText"></p>
+          </div>
+        </div>
+
+        <!-- STEP 2 : AI WORKING -->
+        <div class="ai-work" id="aiWork" aria-live="polite">
+          <h3>Meanwhile, the AI is already working</h3>
+          <div class="work-step" id="ws1"><span class="ic">1</span><span class="txt">Transcribing voicemail</span><span class="time" data-time></span></div>
+          <div class="work-step" id="ws2"><span class="ic">2</span><span class="txt">Reading intent: <b>tooth pain, wants an appointment tomorrow</b></span><span class="time" data-time></span></div>
+          <div class="work-step" id="ws3"><span class="ic">3</span><span class="txt">Checking the studio calendar: <b>Friday 2:00 PM is open</b></span><span class="time" data-time></span></div>
+          <div class="work-step" id="ws4"><span class="ic">4</span><span class="txt">Drafting and sending a text-back to Alex</span><span class="time" data-time></span></div>
+        </div>
+
+        <!-- STEP 3 : PHONE THREAD -->
+        <div class="phone-zone" id="phoneZone">
+          <h3>The text-back lands seconds later</h3>
+          <p>Alex's phone, moments after leaving the voicemail. This thread is simulated — read it, then reply as Alex.</p>
+          <div class="phone" role="img" aria-label="Simulated text message thread between the AI assistant and Alex Morgan">
+            <div class="phone-screen">
+              <div class="phone-head">
+                <div class="biz">Willow Creek Dental Studio</div>
+                <div class="num">(555) 013-4471</div>
+                <span class="sim-tag">Simulated</span>
+              </div>
+              <div class="thread" id="thread">
+                <div class="day">Tonight 9:47 PM</div>
+                <div class="typing" id="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reply-zone" id="replyZone">
+            <p class="prompt">You're Alex now. <span>How do you reply?</span></p>
+            <div class="chips" id="chips">
+              <button class="chip" type="button" data-branch="yes">Yes, Friday 2:00 PM works</button>
+              <button class="chip" type="button" data-branch="pricing">I need pricing first</button>
+              <button class="chip" type="button" data-branch="call">Call me tomorrow instead</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4 : OUTCOME -->
+        <div class="outcome" id="outcome">
+          <div class="outcome-card">
+            <span class="outcome-badge" id="outcomeBadge">Lead rescued</span>
+            <h3 id="outcomeTitle">Appointment booked — Friday 2:00 PM</h3>
+            <p class="elapsed">From voicemail to booked in <b id="elapsedFinal">0 seconds</b> — while the office was closed.</p>
+            <div class="did">
+              <h4>What the AI did</h4>
+              <ul id="didList"></ul>
+            </div>
+            <p class="confirm-note" id="confirmNote"></p>
+          </div>
+          <div class="cta-zone">
+            <a class="cta-btn" href="https://cal.com/mrbilalali/discovery-call" target="_blank" rel="noopener">Book a discovery call with Bilal Ali</a>
+            <p class="cta-sub">Want this answering your after-hours calls? Let's map it to your business in one short call.</p>
+            <br />
+            <button class="restart-btn" id="restartBtn" type="button">Start over</button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site">
+        <p><span class="f-name">Bilal Ali</span> &middot; AI Automation Expert &middot; AI voice agents that answer every lead in 60 seconds</p>
+        <p style="margin-top:6px;">Willow Creek Dental Studio, Alex Morgan, and every phone number shown (555) are fictional. Scripted simulation — no real calls, voicemails, texts, or bookings.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Elements ---------- */
+        var playBtn = document.getElementById("playBtn");
+        var vmStatus = document.getElementById("vmStatus");
+        var vmHint = document.getElementById("vmHint");
+        var waveform = document.getElementById("waveform");
+        var transcriptBox = document.getElementById("transcriptBox");
+        var transcriptText = document.getElementById("transcriptText");
+        var tLabel = document.getElementById("tLabel");
+        var tLabelText = document.getElementById("tLabelText");
+        var aiWork = document.getElementById("aiWork");
+        var phoneZone = document.getElementById("phoneZone");
+        var thread = document.getElementById("thread");
+        var typing = document.getElementById("typing");
+        var replyZone = document.getElementById("replyZone");
+        var chips = document.getElementById("chips");
+        var outcome = document.getElementById("outcome");
+        var outcomeBadge = document.getElementById("outcomeBadge");
+        var outcomeTitle = document.getElementById("outcomeTitle");
+        var elapsedFinal = document.getElementById("elapsedFinal");
+        var didList = document.getElementById("didList");
+        var confirmNote = document.getElementById("confirmNote");
+        var restartBtn = document.getElementById("restartBtn");
+        var timerChip = document.getElementById("timerChip");
+        var timerText = document.getElementById("timerText");
+        var dots = [document.getElementById("dot1"), document.getElementById("dot2"), document.getElementById("dot3"), document.getElementById("dot4")];
+
+        var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Waveform bars ---------- */
+        var BAR_HEIGHTS = [14, 26, 38, 20, 44, 30, 16, 40, 24, 48, 28, 18, 36, 46, 22, 32, 14, 42, 26, 38, 18, 30, 46, 24, 16, 34, 28, 20];
+        BAR_HEIGHTS.forEach(function (h, i) {
+          var bar = document.createElement("i");
+          bar.style.height = h + "px";
+          bar.style.animationDelay = (i * 0.07) + "s";
+          waveform.appendChild(bar);
+        });
+
+        /* ---------- Timer (real elapsed time) ----------
+           Elapsed time is measured two ways and the larger wins:
+           a monotonic performance.now() delta, and an accumulator fed by
+           the interval itself. Either alone can stall in odd rendering
+           environments; together they keep the count honest and live. */
+        var startStamp = null, tickElapsed = 0, timerInterval = null;
+        function elapsedSeconds() {
+          if (startStamp === null) return 0;
+          var perf = (performance.now() - startStamp) / 1000;
+          return Math.floor(Math.max(perf, tickElapsed));
+        }
+        function renderTimer() { timerText.textContent = elapsedSeconds() + "s"; }
+        function startTimer() {
+          startStamp = performance.now();
+          tickElapsed = 0;
+          timerChip.classList.add("running");
+          renderTimer();
+          timerInterval = setInterval(function () { tickElapsed += 0.25; renderTimer(); }, 250);
+        }
+        function stopTimer() {
+          if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+          timerChip.classList.remove("running");
+          renderTimer();
+        }
+
+        /* ---------- Timeout management (so Start over can cancel) ---------- */
+        var pending = [];
+        function later(fn, ms) { var id = setTimeout(fn, ms); pending.push(id); return id; }
+        function clearPending() { pending.forEach(clearTimeout); pending = []; }
+
+        function setDot(n, state) {
+          dots.forEach(function (d, i) {
+            d.classList.remove("active", "done");
+            if (i + 1 < n) d.classList.add("done");
+            else if (i + 1 === n) d.classList.add(state || "active");
+          });
+        }
+
+        function scrollToEl(el) {
+          later(function () { el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" }); }, 60);
+        }
+
+        /* ---------- Transcript ---------- */
+        var TRANSCRIPT = "Hi, this is Alex Morgan. I'm calling because my tooth is really hurting — it's been getting worse all evening. I need to see someone tomorrow if possible. Please call me back. Thank you.";
+        var wordSpans = [];
+        TRANSCRIPT.split(" ").forEach(function (word) {
+          var s = document.createElement("span");
+          s.className = "w";
+          s.textContent = word;
+          transcriptText.appendChild(s);
+          transcriptText.appendChild(document.createTextNode(" "));
+          wordSpans.push(s);
+        });
+        var caret = document.createElement("span");
+        caret.className = "caret";
+        caret.setAttribute("aria-hidden", "true");
+
+        function playVoicemail() {
+          playBtn.disabled = true;
+          playBtn.innerHTML = "Playing voicemail&hellip;";
+          vmStatus.textContent = "Playing";
+          vmStatus.classList.add("live");
+          vmHint.textContent = "The AI is transcribing as the message plays.";
+          waveform.classList.add("playing");
+          transcriptBox.classList.add("show");
+          transcriptText.appendChild(caret);
+          startTimer();
+          setDot(1, "active");
+
+          var perWord = reducedMotion ? 30 : 150;
+          wordSpans.forEach(function (span, i) {
+            later(function () { span.classList.add("on"); }, 350 + i * perWord);
+          });
+          var total = 350 + wordSpans.length * perWord + 350;
+          later(function () {
+            waveform.classList.remove("playing");
+            if (caret.parentNode) caret.parentNode.removeChild(caret);
+            tLabel.classList.add("done");
+            tLabelText.textContent = "Transcription complete";
+            vmStatus.textContent = "Transcribed";
+            vmStatus.classList.remove("live");
+            playBtn.innerHTML = "Voicemail played";
+            runAiSequence();
+          }, total);
+        }
+
+        /* ---------- AI working sequence ---------- */
+        var workSteps = [
+          { id: "ws1", delay: 1000, time: "3s" },
+          { id: "ws2", delay: 800, time: "1s" },
+          { id: "ws3", delay: 900, time: "1s" },
+          { id: "ws4", delay: 800, time: "1s" }
+        ];
+        function runAiSequence() {
+          setDot(2, "active");
+          aiWork.classList.add("show");
+          scrollToEl(aiWork);
+          var t = 500;
+          workSteps.forEach(function (step) {
+            var el = document.getElementById(step.id);
+            var icon = el.querySelector(".ic");
+            later(function () {
+              el.classList.add("active");
+              icon.innerHTML = '<span class="spinner" aria-hidden="true"></span>';
+            }, t);
+            t += step.delay;
+            later(function () {
+              el.classList.remove("active");
+              el.classList.add("done");
+              icon.textContent = "✓";
+              el.querySelector("[data-time]").textContent = step.time;
+            }, t);
+            t += 220;
+          });
+          later(showFirstText, t + 250);
+        }
+
+        /* ---------- SMS thread ---------- */
+        var FIRST_AI_TEXT = "Hi Alex, this is Willow Creek Dental Studio's AI assistant. I got your voicemail — sorry about the tooth pain. I can book you in tomorrow (Friday) at 2:00 PM. Does that work, or would you prefer Saturday morning?";
+
+        function addBubble(text, who, stamp) {
+          var b = document.createElement("div");
+          b.className = "bubble " + who;
+          b.textContent = text;
+          if (stamp) {
+            var s = document.createElement("span");
+            s.className = "stamp";
+            s.textContent = stamp;
+            b.appendChild(s);
+          }
+          thread.insertBefore(b, typing);
+          return b;
+        }
+        function showTyping(ms, cb) {
+          typing.classList.add("show");
+          later(function () { typing.classList.remove("show"); cb(); }, ms);
+        }
+
+        function showFirstText() {
+          phoneZone.classList.add("show");
+          scrollToEl(phoneZone);
+          showTyping(reducedMotion ? 200 : 900, function () {
+            addBubble(FIRST_AI_TEXT, "ai", "AI assistant · 9:47 PM · Simulated");
+            setDot(3, "active");
+            replyZone.classList.add("show");
+            scrollToEl(replyZone);
+          });
+        }
+
+        /* ---------- Branches ---------- */
+        var CONFIRM_TEXT = "You're booked, Alex — Friday at 2:00 PM at Willow Creek Dental Studio. We'll text a reminder on Friday morning. If the pain gets worse tonight, please seek urgent care. Reply STOP to opt out.";
+        var HOLD_TEXT = "Done, Alex — I've held Friday 2:00 PM for you, and I'll call you tomorrow at 9:00 AM to confirm. If anything changes, just reply here.";
+
+        var BRANCHES = {
+          yes: {
+            aiReply: "Perfect — booking you in now.",
+            confirm: CONFIRM_TEXT,
+            badge: "Lead rescued",
+            title: "Appointment booked — Friday 2:00 PM",
+            did: [
+              "Transcribed the 9:47 PM voicemail in seconds",
+              "Texted Alex back while the office was closed",
+              "Offered the open slot: Friday 2:00 PM",
+              "Booked the appointment and sent a confirmation text"
+            ],
+            note: "Confirmation text preview shown in the thread above — simulated, nothing was actually sent."
+          },
+          pricing: {
+            aiReply: "Of course. As an illustrative guide, a check-up and exam here typically runs $89–$149 depending on whether X-rays are needed — the dentist confirms the exact cost before any treatment. The Friday 2:00 PM slot is still open. Want me to book it for you?",
+            actionLabel: "Book Friday 2:00 PM",
+            confirm: CONFIRM_TEXT,
+            badge: "Lead rescued",
+            title: "Appointment booked — Friday 2:00 PM",
+            did: [
+              "Transcribed the 9:47 PM voicemail in seconds",
+              "Texted Alex back while the office was closed",
+              "Answered the pricing question with an honest range",
+              "Booked the appointment and sent a confirmation text"
+            ],
+            note: "Prices shown are illustrative for this fictional studio. Confirmation text preview shown in the thread above — simulated, nothing was actually sent."
+          },
+          call: {
+            aiReply: "No problem at all. I'll call you tomorrow at 9:00 AM. In the meantime, I can hold the Friday 2:00 PM slot for you so it doesn't fill up overnight. Shall I hold it?",
+            actionLabel: "Hold the slot",
+            confirm: HOLD_TEXT,
+            badge: "Lead rescued",
+            title: "Slot held — Friday 2:00 PM, call set for 9:00 AM",
+            did: [
+              "Transcribed the 9:47 PM voicemail in seconds",
+              "Texted Alex back while the office was closed",
+              "Scheduled a 9:00 AM call for the morning",
+              "Held the Friday 2:00 PM slot so it can't be taken"
+            ],
+            note: "Hold confirmation preview shown in the thread above — simulated, no real call or booking was made."
+          }
+        };
+
+        function finishBranch(branch) {
+          showTyping(reducedMotion ? 200 : 800, function () {
+            addBubble(branch.confirm, "ai", "AI assistant · Simulated");
+            stopTimer();
+            setDot(4, "done");
+            dots[3].classList.add("done");
+            elapsedFinal.textContent = elapsedSeconds() + " seconds";
+            outcomeBadge.textContent = branch.badge;
+            outcomeTitle.textContent = branch.title;
+            didList.innerHTML = "";
+            branch.did.forEach(function (item) {
+              var li = document.createElement("li");
+              var ck = document.createElement("span");
+              ck.className = "ck";
+              ck.textContent = "✓";
+              li.appendChild(ck);
+              li.appendChild(document.createTextNode(item));
+              didList.appendChild(li);
+            });
+            confirmNote.textContent = branch.note;
+            outcome.classList.add("show");
+            scrollToEl(outcome);
+          });
+        }
+
+        function pickBranch(key, btn) {
+          var branch = BRANCHES[key];
+          var label = btn.textContent;
+          Array.prototype.forEach.call(chips.querySelectorAll(".chip"), function (c) { c.disabled = true; });
+          replyZone.style.display = "none";
+          addBubble(label, "me", "Alex · Simulated");
+          scrollToEl(phoneZone);
+          showTyping(reducedMotion ? 200 : 1000, function () {
+            addBubble(branch.aiReply, "ai", "AI assistant · Simulated");
+            if (branch.actionLabel) {
+              var zone = document.createElement("div");
+              zone.className = "reply-zone show";
+              zone.style.marginTop = "18px";
+              var p = document.createElement("p");
+              p.className = "prompt";
+              p.textContent = "One tap from Alex:";
+              var wrap = document.createElement("div");
+              wrap.className = "chips";
+              var action = document.createElement("button");
+              action.className = "chip";
+              action.type = "button";
+              action.textContent = branch.actionLabel;
+              action.addEventListener("click", function () {
+                action.disabled = true;
+                addBubble(branch.actionLabel, "me", "Alex · Simulated");
+                zone.remove();
+                finishBranch(branch);
+              });
+              wrap.appendChild(action);
+              zone.appendChild(p);
+              zone.appendChild(wrap);
+              phoneZone.appendChild(zone);
+              scrollToEl(zone);
+            } else {
+              finishBranch(branch);
+            }
+          });
+        }
+
+        chips.addEventListener("click", function (e) {
+          var btn = e.target.closest(".chip");
+          if (!btn || btn.disabled) return;
+          pickBranch(btn.getAttribute("data-branch"), btn);
+        });
+
+        playBtn.addEventListener("click", playVoicemail);
+
+        /* ---------- Start over ---------- */
+        restartBtn.addEventListener("click", function () {
+          clearPending();
+          stopTimer();
+          startStamp = null;
+          tickElapsed = 0;
+          timerText.textContent = "0s";
+
+          playBtn.disabled = false;
+          playBtn.innerHTML = '<span class="tri" aria-hidden="true"></span>Play voicemail';
+          vmStatus.textContent = "New voicemail";
+          vmStatus.classList.remove("live");
+          vmHint.textContent = "The timer starts when you press play. The full rescue takes under 90 seconds.";
+          waveform.classList.remove("playing");
+          transcriptBox.classList.remove("show");
+          tLabel.classList.remove("done");
+          tLabelText.textContent = "Live transcription";
+          wordSpans.forEach(function (s) { s.classList.remove("on"); });
+
+          aiWork.classList.remove("show");
+          workSteps.forEach(function (step) {
+            var el = document.getElementById(step.id);
+            el.classList.remove("active", "done");
+            el.querySelector(".ic").textContent = step.id.replace("ws", "");
+            el.querySelector("[data-time]").textContent = "";
+          });
+
+          phoneZone.classList.remove("show");
+          Array.prototype.slice.call(thread.querySelectorAll(".bubble")).forEach(function (b) { b.remove(); });
+          typing.classList.remove("show");
+          var extraZones = phoneZone.querySelectorAll(".reply-zone:not(#replyZone)");
+          Array.prototype.forEach.call(extraZones, function (z) { z.remove(); });
+          replyZone.style.display = "";
+          replyZone.classList.remove("show");
+          Array.prototype.forEach.call(chips.querySelectorAll(".chip"), function (c) { c.disabled = false; });
+
+          outcome.classList.remove("show");
+          dots.forEach(function (d) { d.classList.remove("active", "done"); });
+          document.getElementById("stage").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+        });
+      })();
+    </script>
+  </body>
+</html>
